@@ -2,7 +2,11 @@ name: Validate and release
 on:
   push:
     tags: ['v*']
+    branches: [main]
   workflow_dispatch:
+concurrency:
+  group: nightwave-release
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -14,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          find extension -name '*.js' -exec node --check {} \;
+          find extension -name '*.js' -print0 | xargs -0 -r -n1 node --check
           node -e 'JSON.parse(require("fs").readFileSync("extension/manifest.json"))'
       - run: |
           version=$(node -p 'require("./extension/manifest.json").version')
@@ -25,7 +29,14 @@ jobs:
         with:
           name: Nightwave-extension
           path: Nightwave-Image-Quality-v*.zip
-      - if: github.ref_type == 'tag'
+      - if: github.ref_type == 'tag' || github.ref_name == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Nightwave-Image-Quality-v*.zip --generate-notes
+        run: |
+          version=$(node -p 'require("./extension/manifest.json").version')
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; leaving it unchanged."
+          else
+            gh release create "$tag" "Nightwave-Image-Quality-v$version.zip" --target "$GITHUB_SHA" --generate-notes
+          fi
