@@ -17,3 +17,11 @@ assert.equal(ctx.learnedChapterCandidates(next,[{url:'https://example.org/chapte
 assert.equal(ctx.learnedChapterCandidates(next,[],'ninkocomics.com')[0],'https://ninkocomics.com/chapter/another-story-chapter-12/');
 assert.equal(ctx.learnedChapterCandidates(next,[],'lagoonscans.com')[0],'https://lagoonscans.com/another-story-chapter-12/');
 console.log('Permalink reuse tests passed');
+
+const sites=ctx.groupSiteCandidates(['KaynScan','Asura Scans','Genz Toons','Vortex Scans'],[]);
+for(const host of ['kaynscans.com','asurascans.com','genztoons.com','vortexscans.com'])assert.ok(sites.has(host),host);
+const source=fs.readFileSync('extension/compare.js','utf8');
+const direct=source.slice(0,source.indexOf('const $='));
+assert.ok(source.includes('queue.virtual.set(id'));
+assert.ok(source.includes('if(!direct){clone=await chrome.tabs.create'));
+console.log('External discovery and fallback wiring checks passed');
