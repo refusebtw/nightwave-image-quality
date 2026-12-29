@@ -39,6 +39,12 @@ try {
   try {Get-ChildItem $stage -Force | Copy-Item -Destination $folder -Recurse -Force} catch {Get-ChildItem $backup -Force | Copy-Item -Destination $folder -Recurse -Force;throw}
   Write-Host "Updated $($old.version) to $($new.version). Backup: $backup"
   Write-Host 'Open chrome://extensions and click Reload on Nightwave, then refresh the reader.'
-  Start-Process chrome.exe 'chrome://extensions' -ErrorAction SilentlyContinue
+  $chrome=@(
+   (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe')
+   (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe')
+   (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')
+  ) | Where-Object {Test-Path $_} | Select-Object -First 1
+  if(!$chrome){$chrome=(Get-Command chrome.exe -ErrorAction SilentlyContinue).Source}
+  if($chrome){Start-Process -FilePath $chrome -ArgumentList '--new-tab','chrome://extensions'}else{Write-Host 'Chrome not found. Open chrome://extensions manually.' -ForegroundColor Yellow}
  } finally {Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue}
 } catch {Write-Host "Update failed: $_" -ForegroundColor Red;exit 1}
