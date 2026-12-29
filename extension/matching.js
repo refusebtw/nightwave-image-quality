@@ -1,5 +1,7 @@
 function chapterMeta(title,url){
  let path;try{path=decodeURIComponent(new URL(url).pathname)}catch{return null}
+ const comix=/^\/title\/[a-z0-9]+-([^/]+)\/\d+-chapter-([\d.]+)\/?$/i.exec(path);
+ if(new URL(url).hostname==='comix.li'&&comix){const name=comix[1].replace(/[-_]+/g,' ');return {name,chapter:String(Number(comix[2])),key:name.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')}}
  const clean=s=>s.replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
  const pattern=/(?:\bchapter|\bch\.?)[\s_-]*(\d+(?:[.,]\d+)?)(?!\d)/i;
  const tm=pattern.exec(title||''),pm=pattern.exec(path);if(!tm&&!pm)return null;
