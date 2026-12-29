@@ -1,0 +1,31 @@
+name: Validate and release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          find extension -name '*.js' -exec node --check {} \;
+          node -e 'JSON.parse(require("fs").readFileSync("extension/manifest.json"))'
+      - run: |
+          version=$(node -p 'require("./extension/manifest.json").version')
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          (cd extension && zip -qr "../Nightwave-Image-Quality-v$version.zip" .)
+          unzip -t "Nightwave-Image-Quality-v$version.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nightwave-extension
+          path: Nightwave-Image-Quality-v*.zip
+      - if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Nightwave-Image-Quality-v*.zip --generate-notes
