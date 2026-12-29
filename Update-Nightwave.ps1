@@ -40,14 +40,10 @@ try {
   Write-Host "Updated $($old.version) to $($new.version). Backup: $backup"
   Write-Host 'Open chrome://extensions and click Reload on Nightwave, then refresh the reader.'
   try {
-   $w = New-Object -ComObject WScript.Shell
-   if ($w.AppActivate('Google Chrome')) {
-    Start-Sleep -Milliseconds 500
-    $w.SendKeys('^t')
-    Start-Sleep -Milliseconds 500
-    $w.SendKeys('chrome://extensions/')
-    $w.SendKeys('{ENTER}')
-   } else {Write-Host 'Chrome is not open. Open chrome://extensions manually.' -ForegroundColor Yellow}
+   $chrome = @((Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),(Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),(Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')) | Where-Object {Test-Path $_} | Select-Object -First 1
+   if(!$chrome){$cmd=Get-Command chrome.exe -ErrorAction SilentlyContinue;if($cmd){$chrome=$cmd.Source}}
+   if(!$chrome){throw 'Chrome executable not found'}
+   Start-Process -FilePath $chrome -ArgumentList 'chrome://extensions/'
   } catch {Write-Host 'Could not open extensions page. Open chrome://extensions manually.' -ForegroundColor Yellow}
  } finally {Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue}
 } catch {Write-Host "Update failed: $_" -ForegroundColor Red;exit 1}
