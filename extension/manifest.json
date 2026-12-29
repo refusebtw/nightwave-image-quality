@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Nightwave Image Quality",
-  "version": "1.3.21",
+  "version": "1.3.22",
   "description": "Compare displayed manhwa image resolution and estimated quality locally.",
   "permissions": [
     "activeTab",
